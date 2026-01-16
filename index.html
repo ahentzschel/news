@@ -108,7 +108,16 @@ const API_KEY = 'de2217c48566ea51a307deef1a2215b4';
 // Fetch news from Mediastack for a given topic. Returns a Promise
 // that resolves with an array of objects containing date, source and headline.
 async function fetchNews(topic) {
-  const url = `http://api.mediastack.com/v1/news?access_key=${API_KEY}&keywords=${encodeURIComponent(topic)}&languages=en&sort=published_desc&limit=20`;
+  // Build the target URL for the Mediastack API (using HTTP, which is required
+  // for the free plan). This will later be URL‑encoded and passed to a
+  // proxy service that delivers the response over HTTPS. Without this
+  // proxy, browsers block the request due to mixed content restrictions.
+  const target = `http://api.mediastack.com/v1/news?access_key=${API_KEY}&keywords=${encodeURIComponent(topic)}&languages=en&sort=published_desc&limit=20`;
+  // Use an HTTPS proxy to fetch the HTTP resource. Allorigins (https://api.allorigins.win)
+  // retrieves the content from the target URL and returns it over HTTPS,
+  // bypassing mixed content restrictions. The `raw` endpoint returns only
+  // the fetched content without any additional wrapping.
+  const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`;
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -116,13 +125,11 @@ async function fetchNews(topic) {
     }
     const data = await response.json();
     // The API returns an array of articles in the "data" property.
-    return (data.data || []).map(item => {
-      return {
-        date: new Date(item.published_at).toLocaleString(),
-        source: item.source,
-        headline: item.title
-      };
-    });
+    return (data.data || []).map(item => ({
+      date: new Date(item.published_at).toLocaleString(),
+      source: item.source,
+      headline: item.title
+    }));
   } catch (error) {
     console.error(error);
     return [];
