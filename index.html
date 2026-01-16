@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>News Aggregator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      margin-top: 0;
+    }
+    select {
+      padding: 5px;
+      font-size: 14px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+    th {
+      background-color: #f2f2f2;
+      text-align: left;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h1>News Aggregator</h1>
+  <label for="topicSelect">Choose a topic:</label>
+  <select id="topicSelect">
+    <option value="greenland_trump">Greenland/Trump</option>
+  </select>
+
+  <table id="newsTable">
+    <thead>
+      <tr>
+        <th>Date &amp; Time</th>
+        <th>Source</th>
+        <th>Headline</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+
+<script>
+const newsData = {
+  "greenland_trump": [
+    { "date": "Jan 16 2026 12:34 PM GMT-8", "source": "Local News Live", "headline": "Trump continues push to acquire Greenland" },
+    { "date": "Jan 16 2026 16:21 CET", "source": "The Guardian (Opinion)", "headline": "Panicking over Greenland plays into Trump’s hands – it’s time for cool heads and stalling diplomacy" },
+    { "date": "Jan 16 2026 16:02 CET", "source": "The Guardian", "headline": "Trump threatens tariffs against those who oppose him taking Greenland" },
+    { "date": "Jan 16 2026 1:42 PM EST", "source": "PBS News", "headline": "Trump considers punishing countries with tariffs if they don’t back U.S. takeover of Greenland" },
+    { "date": "Jan 16 2026 1:16 PM EST", "source": "Washington Post / AP", "headline": "Trump says he may punish countries with tariffs if they don’t back the US controlling Greenland" },
+    { "date": "Jan 16 2026 12:56 PM EST", "source": "CBS News", "headline": "Trump says he may hike tariffs on countries that \u201cdon’t go along\u201d with U.S. efforts to acquire Greenland" },
+    { "date": "Jan 16 2026 11:47 AM", "source": "Global News", "headline": "Trump says he may tariff countries that don’t \u201cgo along\u201d with Greenland plans" },
+    { "date": "Jan 16 2026 11:17 AM ET", "source": "ABC News (AP)", "headline": "Trump threatens tariffs for nations that don’t support his aim to acquire Greenland" },
+    { "date": "Jan 16 2026 10:16 AM PST", "source": "Reuters", "headline": "US lawmakers in Denmark seek to \u201clower temperature\u201d after Trump’s Greenland threats" },
+    { "date": "Jan 16 2026 6:37 AM EST", "source": "Washington Post", "headline": "In their words: Greenlanders talk about Trump’s desire to own their Arctic island" },
+    { "date": "Jan 16 2026 5:00 AM EST", "source": "Fox News (Opinion)", "headline": "Trump knows good real estate \u2014 and he knows Greenland’s value to national security" },
+    { "date": "Jan 16 2026 4:15 AM PST", "source": "Reuters", "headline": "Trump envoy says he plans to visit Greenland in March" },
+    { "date": "Jan 16 2026 3:30 AM PST", "source": "Reuters", "headline": "How Americans view Trump's ambitions for Greenland (Chart of the Week)" },
+    { "date": "Jan 16 2026 2:44 AM EST", "source": "Fox News", "headline": "Trump’s push to acquire Greenland sparks international media frenzy on remote island" },
+    { "date": "Jan 15 2026 8:09 PM EST", "source": "Washington Post", "headline": "International media flock to Greenland as Trump turns the Arctic island into a geopolitical hot spot" },
+    { "date": "Jan 15 2026 13:51 CET", "source": "The Guardian", "headline": "Greenland’s defence is common concern for Nato, Danish PM says as European troops fly in" },
+    { "date": "Jan 15 2026 12:17 PM PST", "source": "Reuters", "headline": "Europeans send troops to Greenland as Trump presses claim" },
+    { "date": "Jan 15 2026 10:52 AM EST", "source": "Fox News", "headline": "European countries send military forces to Greenland amid Trump acquisition push" },
+    { "date": "Jan 15 2026 9:08 AM EST", "source": "Washington Post", "headline": "What’s next for Greenland and Denmark after difficult meeting with Trump administration" },
+    { "date": "Jan 14 2026 9:30 PM PST", "source": "Reuters", "headline": "Trump reiterates desire for Greenland following high\u2011stakes meeting" },
+    { "date": "Jan 14 2026 6:50 PM EST", "source": "PBS News", "headline": "A look at the strategic importance of Greenland as Trump escalates threats" },
+    { "date": "Jan 14 2026 13:50 CET", "source": "The Guardian", "headline": "Trump insists Greenland is crucial for national security after Denmark talks" },
+    { "date": "Jan 14 2026 5:47 AM PST", "source": "Reuters", "headline": "Trump again urges US control of Greenland ahead of US meeting" },
+    { "date": "Jan 14 2026", "source": "Al Jazeera", "headline": "France to launch Greenland consulate in \u201cpolitical signal\u201d to US" },
+    { "date": "Jan 13 2026 2:07 PM", "source": "Global News", "headline": "Republican bill seeks to greenlight Trump's takeover of Greenland" },
+    { "date": "Jan 13 2026", "source": "Washington Post", "headline": "Denmark, Greenland leaders stand united against Trump’s Greenland takeover call ahead of key meeting" },
+    { "date": "Jan 13 2026", "source": "Al Jazeera", "headline": "\u201cWe choose Denmark\u201d over joining US, says Greenland PM Nielsen" },
+    { "date": "Jan 11 2026 10:12 PM EST", "source": "Fox News", "headline": "Trump says Greenland’s defence is ‘two dog sleds’ as he pushes for US acquisition of territory" },
+    { "date": "Jan 7 2026 11:40 AM EST", "source": "Washington Post", "headline": "Why Trump wants Greenland and what’s standing in his way" },
+    { "date": "Jan 7 2026", "source": "Washington Post (Opinion)", "headline": "Trump’s Greenland fixation curdles into a crisis" }
+  ]
+};
+
+function renderTable(topic) {
+  const tbody = document.getElementById('newsTable').querySelector('tbody');
+  tbody.innerHTML = '';
+  const items = newsData[topic] || [];
+  items.forEach(item => {
+    const tr = document.createElement('tr');
+    const tdDate = document.createElement('td');
+    tdDate.textContent = item.date;
+    const tdSource = document.createElement('td');
+    tdSource.textContent = item.source;
+    const tdHeadline = document.createElement('td');
+    tdHeadline.textContent = item.headline;
+    tr.appendChild(tdDate);
+    tr.appendChild(tdSource);
+    tr.appendChild(tdHeadline);
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('topicSelect').addEventListener('change', function() {
+  renderTable(this.value);
+});
+
+window.addEventListener('load', function() {
+  renderTable(document.getElementById('topicSelect').value);
+});
+</script>
+</body>
+</html>
