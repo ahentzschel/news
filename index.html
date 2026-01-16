@@ -37,10 +37,16 @@
 </head>
 <body>
   <h1>News Aggregator</h1>
-  <label for="topicSelect">Choose a topic:</label>
-  <select id="topicSelect">
-    <option value="greenland_trump">Greenland/Trump</option>
-  </select>
+  <!--
+    Topic selector has been replaced with a text input and button.
+    Users can enter any news topic and the page will fetch headlines
+    from the Mediastack API using the provided API key. The static
+    dataset for the Greenland/Trump topic is retained below as a
+    fallback, but real‑time results are now available for any query.
+  -->
+  <label for="topicInput">Enter a topic:</label>
+  <input type="text" id="topicInput" placeholder="e.g. Greenland/Trump" />
+  <button id="fetchButton">Get News</button>
 
   <table id="newsTable">
     <thead>
@@ -55,6 +61,8 @@
   </table>
 
 <script>
+// Static dataset retained for the original Greenland/Trump topic. This will be displayed
+// if the user loads the page without using the search feature.
 const newsData = {
   "greenland_trump": [
     { "date": "Jan 16 2026 12:34 PM GMT-8", "source": "Local News Live", "headline": "Trump continues push to acquire Greenland" },
@@ -90,10 +98,41 @@ const newsData = {
   ]
 };
 
-function renderTable(topic) {
+// Mediastack API key. This key is provided by the user and used to
+// fetch headlines dynamically. Note that exposing an API key client-side
+// is generally not recommended for production environments; however,
+// GitHub Pages cannot run server‑side code, so we embed it here for
+// demonstration purposes.
+const API_KEY = 'de2217c48566ea51a307deef1a2215b4';
+
+// Fetch news from Mediastack for a given topic. Returns a Promise
+// that resolves with an array of objects containing date, source and headline.
+async function fetchNews(topic) {
+  const url = `http://api.mediastack.com/v1/news?access_key=${API_KEY}&keywords=${encodeURIComponent(topic)}&languages=en&sort=published_desc&limit=20`;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error('API request failed');
+    }
+    const data = await response.json();
+    // The API returns an array of articles in the "data" property.
+    return (data.data || []).map(item => {
+      return {
+        date: new Date(item.published_at).toLocaleString(),
+        source: item.source,
+        headline: item.title
+      };
+    });
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+// Render an array of news items into the table.
+function renderItems(items) {
   const tbody = document.getElementById('newsTable').querySelector('tbody');
   tbody.innerHTML = '';
-  const items = newsData[topic] || [];
   items.forEach(item => {
     const tr = document.createElement('tr');
     const tdDate = document.createElement('td');
@@ -109,12 +148,30 @@ function renderTable(topic) {
   });
 }
 
-document.getElementById('topicSelect').addEventListener('change', function() {
-  renderTable(this.value);
+// Click handler for the fetch button. Gets the topic from the input
+// field, calls the API and renders the returned headlines. If the
+// input is empty, the function falls back to the static dataset for
+// "greenland_trump".
+document.getElementById('fetchButton').addEventListener('click', async () => {
+  const query = document.getElementById('topicInput').value.trim();
+  if (query) {
+    const items = await fetchNews(query);
+    if (items.length > 0) {
+      renderItems(items);
+    } else {
+      // If no results, display a message and clear table.
+      alert('No results found for "' + query + '".');
+      renderItems([]);
+    }
+  } else {
+    // No query entered; display the static Greenland/Trump dataset
+    renderItems(newsData['greenland_trump']);
+  }
 });
 
+// On page load, display the static Greenland/Trump dataset by default.
 window.addEventListener('load', function() {
-  renderTable(document.getElementById('topicSelect').value);
+  renderItems(newsData['greenland_trump']);
 });
 </script>
 </body>
